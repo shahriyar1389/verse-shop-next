@@ -1,4 +1,5 @@
 "use client";
+import AdminLink from "./AdminLink";
 import { useEffect, useState } from "react";
 import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore";
 import { db, Product, CATEGORIES, toman } from "@/lib/firebase";
@@ -56,7 +57,7 @@ export default function Home() {
           </div>
         </div>
       )}
-      <footer className="py-6 text-center text-xs text-muted">فروشگاه نمایشی VERSE SHOP</footer>
+      <footer className="py-6 text-center text-xs text-muted">فروشگاه نمایشی VERSE SHOP<AdminLink /></footer>
     </div>
   );
 }
