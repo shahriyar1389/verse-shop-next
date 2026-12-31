@@ -1,69 +1,62 @@
-import Image from "next/image";
+"use client";
+import { useEffect, useState } from "react";
+import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore";
+import { db, Product, CATEGORIES, toman } from "@/lib/firebase";
 
 export default function Home() {
+  const [list, setList] = useState<Product[] | null>(null);
+  const [cat, setCat] = useState("");
+  const [open, setOpen] = useState<Product | null>(null);
+  const [images, setImages] = useState<string[]>([]);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    getDocs(query(collection(db, "products"), where("published", "==", true)))
+      .then((s) => setList(s.docs.map((d) => ({ ...(d.data() as Product), id: d.id }))))
+      .catch(() => setError(true));
+  }, []);
+
+  const show = async (p: Product) => {
+    setOpen(p); setImages([p.thumb].filter(Boolean));
+    const docs = await Promise.all(p.imageIds.map((i) => getDoc(doc(db, "productImages", i))));
+    if (docs.length) setImages(docs.map((d) => d.data()?.data).filter(Boolean));
+  };
+  const shown = list?.filter((p) => !cat || p.category === cat);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="mx-auto max-w-6xl px-4">
+      <header dir="ltr" className="py-5 text-xl font-bold tracking-widest">VERSE <span className="text-accent">SHOP</span></header>
+      <section className="rounded-2xl border border-white/10 bg-surface px-6 py-12 text-center">
+        <h1 className="text-3xl font-extrabold leading-relaxed">دنیای بعدی، در دستان تو</h1>
+      </section>
+      <nav className="flex gap-2 overflow-x-auto py-6 text-sm">
+        {["", ...CATEGORIES].map((c) => <button key={c} onClick={() => setCat(c)} className={`shrink-0 rounded-full px-4 py-2 ${cat === c ? "bg-brand" : "bg-surface"}`}>{c || "همه"}</button>)}
+      </nav>
+      {error ? <p>محصولات بارگذاری نشدن. اتصال اینترنت رو بررسی کن.</p> : !shown ? <p>در حال بارگذاری...</p> : !shown.length ? <p className="text-muted">هنوز محصولی اینجا نیست.</p> : (
+        <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">{shown.map((p) => (
+          <li key={p.id}>
+            <button onClick={() => show(p)} className="h-full w-full rounded-2xl border border-white/10 bg-surface p-3 text-right">
+              <div className="aspect-square rounded-xl bg-bg">{p.thumb && <img src={p.thumb} alt={p.name} className="h-full w-full object-contain" />}</div>
+              <h2 className="mt-3 text-sm font-bold">{p.name}</h2>
+              {p.oldPrice > p.price && <p className="text-xs text-muted line-through">{toman(p.oldPrice)}</p>}
+              <p className="text-sm text-accent">{toman(p.price)}</p>
+              {p.stock === 0 && <p className="text-xs text-red-400">ناموجود</p>}
+            </button>
+          </li>
+        ))}</ul>
+      )}
+      {open && (
+        <div role="dialog" aria-modal="true" className="fixed inset-0 overflow-y-auto bg-bg p-4">
+          <button className="rounded-lg bg-surface px-4 py-2" onClick={() => setOpen(null)}>بستن</button>
+          <div className="mx-auto max-w-lg space-y-3 py-4">
+            {images.map((src, i) => <img key={i} src={src} alt={open.name} className="w-full rounded-xl" />)}
+            <h2 className="text-xl font-bold">{open.name}</h2>
+            <p className="text-accent">{toman(open.price)}</p>
+            <p className="whitespace-pre-line text-muted">{open.desc}</p>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      )}
+      <footer className="py-6 text-center text-xs text-muted">فروشگاه نمایشی VERSE SHOP</footer>
     </div>
   );
 }
