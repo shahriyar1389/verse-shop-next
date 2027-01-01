@@ -27,3 +27,29 @@ body {
 .float { animation: float 6s ease-in-out infinite; }
 @keyframes float { 50% { transform: translateY(-10px); } }
 @media (prefers-reduced-motion: reduce) { .float { animation: none; } }
+html { background: #050208; }
+body { background: transparent !important; }
+.sky { position: fixed; top: 0; left: 0; width: 100%; height: 100lvh; z-index: -10; background: url(/ref/sky.webp) center bottom / cover; }
+/* v2: brighter corners, no dots over product photos and names */
+.glow { box-shadow: 0 0 16px rgb(255 198 105 / 0.14); }
+.glow::after {
+  padding: 2.5px;
+  background:
+    radial-gradient(100px at 0 0, rgb(255 214 130 / var(--a, .8)), transparent),
+    radial-gradient(100px at 100% 0, rgb(255 214 130 / var(--b, .5)), transparent),
+    radial-gradient(100px at 100% 100%, rgb(255 214 130 / var(--c, .9)), transparent),
+    radial-gradient(100px at 0 100%, rgb(255 214 130 / var(--d, .6)), transparent);
+}
+#products li.glow, button.glow { position: relative; z-index: 41; background-color: #0f0a1c !important; }
+button.glow[aria-pressed="true"] { background-color: #3b1d7a !important; }
+.glow h1, .glow img.float { position: relative; z-index: 41; }
+/* v3: breathing nebula, mist over the mountains, depth on scroll */
+.sky { overflow: hidden; }
+.sky i { position: absolute; display: block; will-change: transform, opacity; }
+.neb { width: 130vmax; height: 90vmax; translate: 0 calc(var(--s, 0px) * -1); }
+.n1 { top: -40vmax; left: -65vmax; background: radial-gradient(closest-side, rgb(124 58 237 / .34), transparent); animation: drift 90s ease-in-out infinite alternate; }
+.n2 { top: 5vh; right: -75vmax; background: radial-gradient(closest-side, rgb(109 40 217 / .3), transparent); animation: drift 115s ease-in-out -40s infinite alternate-reverse; }
+.mist { left: -25%; bottom: 0; width: 150%; height: 24%; background: radial-gradient(closest-side, rgb(139 92 246 / .24), transparent); animation: haze 70s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translate3d(-4vmax, -2vmax, 0) scale(1); opacity: .65; } to { transform: translate3d(9vmax, 6vmax, 0) scale(1.15); opacity: 1; } }
+@keyframes haze { from { transform: translateX(-9%); opacity: .5; } to { transform: translateX(9%); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sky i { animation: none; } .neb { translate: none; } }
