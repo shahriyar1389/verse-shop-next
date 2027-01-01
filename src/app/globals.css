@@ -11,3 +11,19 @@
 body { background: #09090d; color: #f5f3fa; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: radial-gradient(60% 30% at 85% 8%, #3b0f7a66, transparent), radial-gradient(70% 25% at 5% 40%, #4c1d9555, transparent), radial-gradient(60% 30% at 90% 75%, #2e106566, transparent), #07040f fixed;
+}
+.glow { position: relative; }
+.glow::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none;
+  background:
+    radial-gradient(75px at 0 0, rgb(255 198 105 / var(--a, .6)), transparent),
+    radial-gradient(75px at 100% 0, rgb(255 198 105 / var(--b, .2)), transparent),
+    radial-gradient(75px at 100% 100%, rgb(255 198 105 / var(--c, .7)), transparent),
+    radial-gradient(75px at 0 100%, rgb(255 198 105 / var(--d, .3)), transparent);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.float { animation: float 6s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .float { animation: none; } }
